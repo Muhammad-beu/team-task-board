@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Test;
 
 class BoardSummaryTest {
 
-    private final Member emil = member("em");
-    private final Member mahammad = member("ma");
+    private final Member personA = member("em");
+    private final Member personB = member("ma");
 
     @Test
     void countsTasksInEachColumn() {
         BoardSummary summary = BoardSummary.of(List.of(
-                task("A", emil, TaskStatus.TODO),
-                task("B", emil, TaskStatus.TODO),
-                task("C", mahammad, TaskStatus.IN_PROGRESS),
-                task("D", mahammad, TaskStatus.DONE)), List.of(emil, mahammad));
+                task("A", personA, TaskStatus.TODO),
+                task("B", personA, TaskStatus.TODO),
+                task("C", personB, TaskStatus.IN_PROGRESS),
+                task("D", personB, TaskStatus.DONE)), List.of(personA, personB));
 
         assertThat(summary.total()).isEqualTo(4);
         assertThat(summary.count(TaskStatus.TODO)).isEqualTo(2);
@@ -30,7 +30,7 @@ class BoardSummaryTest {
 
     @Test
     void emptyBoardHasZeroInEveryColumn() {
-        BoardSummary summary = BoardSummary.of(List.of(), List.of(emil));
+        BoardSummary summary = BoardSummary.of(List.of(), List.of(personA));
 
         assertThat(summary.total()).isZero();
         for (TaskStatus status : TaskStatus.values()) {
@@ -39,5 +39,5 @@ class BoardSummaryTest {
         assertThat(summary.byMember().get("em")).containsValues(0, 0, 0);
     }
 
-    // TODO (Emil): add a test that checks summary.byMember() for each person.
+    // TODO: add a test that checks summary.byMember() for each person.
 }
