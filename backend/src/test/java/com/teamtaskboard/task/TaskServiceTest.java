@@ -1,0 +1,82 @@
+package com.teamtaskboard.task;
+
+import static com.teamtaskboard.TestData.NOW;
+import static com.teamtaskboard.TestData.member;
+import static com.teamtaskboard.TestData.task;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.teamtaskboard.common.NotFoundException;
+import com.teamtaskboard.member.Member;
+import com.teamtaskboard.member.MemberRepository;
+import java.time.Clock;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Unit tests for the board rules. The repositories are mocks, so no database is needed. */
+class TaskServiceTest {
+
+    private TaskRepository taskRepository;
+    private MemberRepository memberRepository;
+    private TaskService service;
+    private final Member emil = member("em");
+
+    @BeforeEach
+    void setUp() {
+        taskRepository = mock(TaskRepository.class);
+        memberRepository = mock(MemberRepository.class);
+        Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
+        service = new TaskService(taskRepository, memberRepository, fixedClock);
+
+        when(memberRepository.findById("em")).thenReturn(Optional.of(emil));
+        when(taskRepository.save(any(Task.class))).thenAnswer(call -> call.getArgument(0));
+    }
+
+    @Test
+    void createTaskTrimsTitleAndKeepsColumn() {
+        Task created = service.createTask(new TaskRequest("  Write tests  ", null, "em", TaskStatus.TODO));
+
+        assertThat(created.getTitle()).isEqualTo("Write tests");
+        assertThat(created.getDescription()).isEmpty();
+        assertThat(created.getMember()).isEqualTo(emil);
+        assertThat(created.getStatus()).isEqualTo(TaskStatus.TODO);
+    }
+
+    @Test
+    void createTaskFailsForUnknownPerson() {
+        TaskRequest request = new TaskRequest("Task", "", "nobody", TaskStatus.TODO);
+
+        assertThatThrownBy(() -> service.createTask(request)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void moveTaskChangesColumn() {
+        Task task = task("Build columns", emil, TaskStatus.TODO);
+        when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
+
+        service.moveTask(1L, TaskStatus.IN_PROGRESS);
+
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void deleteThenRestoreBringsTaskBack() {
+        Task task = task("Delete me", emil, TaskStatus.DONE);
+        when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+
+        service.deleteTask(1L);
+        assertThat(task.isDeleted()).isTrue();
+
+        service.restoreTask(1L);
+        assertThat(task.isDeleted()).isFalse();
+    }
+
+    // TODO (Emil): add tests for updateTask (new title, new person, new column)
+    // and for moving or deleting a task id that does not exist.
+}

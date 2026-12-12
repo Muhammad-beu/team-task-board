@@ -1,0 +1,20 @@
+# Local development database. Start it with:  docker compose up -d
+# Port 5433 on your machine, so it does not clash with a Postgres you may already run on 5432.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: taskboard
+      POSTGRES_USER: taskboard
+      POSTGRES_PASSWORD: taskboard
+    ports:
+      - "5433:5432"
+    volumes:
+      - taskboard-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskboard -d taskboard"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  taskboard-data:

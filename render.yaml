@@ -1,0 +1,12 @@
+# Render Blueprint for the backend. In Render: New > Blueprint > pick this repo.
+# The database lives on Neon; paste its connection string when Render asks.
+services:
+  - type: web
+    name: team-task-board-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false   # Neon's direct (not pooled) connection string, pasted as it is
