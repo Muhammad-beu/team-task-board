@@ -76,7 +76,19 @@ class TaskServiceTest {
         service.restoreTask(1L);
         assertThat(task.isDeleted()).isFalse();
     }
+    @Test
+    void updateTaskChangesTitlePersonAndColumn() {
+        Member personC = member("ra");
+        when(memberRepository.findById("ra")).thenReturn(Optional.of(personC));
+        Task task = task("Old title", personA, TaskStatus.TODO);
+        when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
 
-    // TODO: add tests for updateTask (new title, new person, new column)
+        service.updateTask(1L, new TaskRequest("  New title  ", "New description", "ra", TaskStatus.DONE));
+
+        assertThat(task.getTitle()).isEqualTo("New title");
+        assertThat(task.getDescription()).isEqualTo("New description");
+        assertThat(task.getMember()).isEqualTo(personC);
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.DONE);
+    }
     // and for moving or deleting a task id that does not exist.
 }
