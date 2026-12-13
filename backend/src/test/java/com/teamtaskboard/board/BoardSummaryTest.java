@@ -38,6 +38,28 @@ class BoardSummaryTest {
         }
         assertThat(summary.byMember().get("em")).containsValues(0, 0, 0);
     }
+    @Test
+    void countsTasksForEachPerson() {
+        BoardSummary summary = BoardSummary.of(List.of(
+                task("A", personA, TaskStatus.TODO),
+                task("B", personA, TaskStatus.DONE),
+                task("C", personB, TaskStatus.IN_PROGRESS)), List.of(personA, personB));
 
-    // TODO: add a test that checks summary.byMember() for each person.
+        assertThat(summary.byMember().get("em").get(TaskStatus.TODO)).isEqualTo(1);
+        assertThat(summary.byMember().get("em").get(TaskStatus.IN_PROGRESS)).isEqualTo(0);
+        assertThat(summary.byMember().get("em").get(TaskStatus.DONE)).isEqualTo(1);
+        assertThat(summary.byMember().get("ma").get(TaskStatus.TODO)).isEqualTo(0);
+        assertThat(summary.byMember().get("ma").get(TaskStatus.IN_PROGRESS)).isEqualTo(1);
+        assertThat(summary.byMember().get("ma").get(TaskStatus.DONE)).isEqualTo(0);
+    }
+    @Test
+    void personWithNoTasksHasZeroEverywhere() {
+        Member personC = member("ra");
+        BoardSummary summary = BoardSummary.of(List.of(
+                task("A", personA, TaskStatus.TODO)), List.of(personA, personC));
+
+        for (TaskStatus status : TaskStatus.values()) {
+            assertThat(summary.byMember().get("ra").get(status)).isZero();
+        }
+    }
 }

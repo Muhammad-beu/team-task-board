@@ -9,16 +9,17 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.teamtaskboard.board.BoardSummary;
 import com.teamtaskboard.common.NotFoundException;
 import com.teamtaskboard.member.Member;
 import com.teamtaskboard.member.MemberRepository;
 import java.time.Clock;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Unit tests for the board rules. The repositories are mocks, so no database is needed. */
 class TaskServiceTest {
 
     private TaskRepository taskRepository;
@@ -76,7 +77,54 @@ class TaskServiceTest {
         service.restoreTask(1L);
         assertThat(task.isDeleted()).isFalse();
     }
+    @Test
+    void updateTaskChangesTitlePersonAndColumn() {
+        Member personC = member("ra");
+        when(memberRepository.findById("ra")).thenReturn(Optional.of(personC));
+        Task task = task("Old title", personA, TaskStatus.TODO);
+        when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
 
-    // TODO: add tests for updateTask (new title, new person, new column)
-    // and for moving or deleting a task id that does not exist.
+        service.updateTask(1L, new TaskRequest("  New title  ", "New description", "ra", TaskStatus.DONE));
+
+        assertThat(task.getTitle()).isEqualTo("New title");
+        assertThat(task.getDescription()).isEqualTo("New description");
+        assertThat(task.getMember()).isEqualTo(personC);
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.DONE);
+    }
+    @Test
+    void moveTaskFailsForUnknownTask() {
+        assertThatThrownBy(() -> service.moveTask(99L, TaskStatus.DONE))
+                .isInstanceOf(NotFoundException.class);
+    }
+    @Test
+    void deleteTaskFailsForUnknownTask() {
+        assertThatThrownBy(() -> service.deleteTask(99L))
+                .isInstanceOf(NotFoundException.class);
+    }
+    @Test
+    void updateTaskFailsForUnknownPerson() {
+        Task task = task("Some task", personA, TaskStatus.TODO);
+        when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
+        TaskRequest request = new TaskRequest("Some task", "", "nobody", TaskStatus.TODO);
+
+        assertThatThrownBy(() -> service.updateTask(1L, request))
+                .isInstanceOf(NotFoundException.class);
+        assertThat(task.getMember()).isEqualTo(personA);
+    }
+    @Test
+    void restoreTaskThatIsNotDeletedStaysOnBoard() {
+        Task task = task("Still here", personA, TaskStatus.IN_PROGRESS);
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+
+        service.restoreTask(1L);
+
+        assertThat(task.isDeleted()).isFalse();
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+    }
+    @Test
+    void createTaskTrimsDescription() {
+        Task created = service.createTask(new TaskRequest("Slides", "  Ten slides  ", "em", TaskStatus.TODO));
+
+        assertThat(created.getDescription()).isEqualTo("Ten slides");
+    }
 }
