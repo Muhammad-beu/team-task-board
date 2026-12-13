@@ -110,5 +110,15 @@ class TaskServiceTest {
                 .isInstanceOf(NotFoundException.class);
         assertThat(task.getMember()).isEqualTo(personA);
     }
+    @Test
+    void restoreTaskThatIsNotDeletedStaysOnBoard() {
+        Task task = task("Still here", personA, TaskStatus.IN_PROGRESS);
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+
+        service.restoreTask(1L);
+
+        assertThat(task.isDeleted()).isFalse();
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+    }
     // and for moving or deleting a task id that does not exist.
 }
