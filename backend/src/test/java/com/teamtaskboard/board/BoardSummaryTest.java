@@ -52,4 +52,14 @@ class BoardSummaryTest {
         assertThat(summary.byMember().get("ma").get(TaskStatus.IN_PROGRESS)).isEqualTo(1);
         assertThat(summary.byMember().get("ma").get(TaskStatus.DONE)).isEqualTo(0);
     }
+    @Test
+    void personWithNoTasksHasZeroEverywhere() {
+        Member personC = member("ra");
+        BoardSummary summary = BoardSummary.of(List.of(
+                task("A", personA, TaskStatus.TODO)), List.of(personA, personC));
+
+        for (TaskStatus status : TaskStatus.values()) {
+            assertThat(summary.byMember().get("ra").get(status)).isZero();
+        }
+    }
 }
