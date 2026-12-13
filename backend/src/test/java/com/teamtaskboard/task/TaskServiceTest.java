@@ -120,5 +120,11 @@ class TaskServiceTest {
         assertThat(task.isDeleted()).isFalse();
         assertThat(task.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
     }
+    @Test
+    void createTaskTrimsDescription() {
+        Task created = service.createTask(new TaskRequest("Slides", "  Ten slides  ", "em", TaskStatus.TODO));
+
+        assertThat(created.getDescription()).isEqualTo("Ten slides");
+    }
     // and for moving or deleting a task id that does not exist.
 }
