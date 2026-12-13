@@ -95,5 +95,10 @@ class TaskServiceTest {
         assertThatThrownBy(() -> service.moveTask(99L, TaskStatus.DONE))
                 .isInstanceOf(NotFoundException.class);
     }
+    @Test
+    void deleteTaskFailsForUnknownTask() {
+        assertThatThrownBy(() -> service.deleteTask(99L))
+                .isInstanceOf(NotFoundException.class);
+    }
     // and for moving or deleting a task id that does not exist.
 }
