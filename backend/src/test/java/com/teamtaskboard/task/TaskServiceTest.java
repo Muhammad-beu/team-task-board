@@ -24,7 +24,7 @@ class TaskServiceTest {
     private TaskRepository taskRepository;
     private MemberRepository memberRepository;
     private TaskService service;
-    private final Member emil = member("em");
+    private final Member personA = member("em");
 
     @BeforeEach
     void setUp() {
@@ -33,7 +33,7 @@ class TaskServiceTest {
         Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
         service = new TaskService(taskRepository, memberRepository, fixedClock);
 
-        when(memberRepository.findById("em")).thenReturn(Optional.of(emil));
+        when(memberRepository.findById("em")).thenReturn(Optional.of(personA));
         when(taskRepository.save(any(Task.class))).thenAnswer(call -> call.getArgument(0));
     }
 
@@ -43,7 +43,7 @@ class TaskServiceTest {
 
         assertThat(created.getTitle()).isEqualTo("Write tests");
         assertThat(created.getDescription()).isEmpty();
-        assertThat(created.getMember()).isEqualTo(emil);
+        assertThat(created.getMember()).isEqualTo(personA);
         assertThat(created.getStatus()).isEqualTo(TaskStatus.TODO);
     }
 
@@ -56,7 +56,7 @@ class TaskServiceTest {
 
     @Test
     void moveTaskChangesColumn() {
-        Task task = task("Build columns", emil, TaskStatus.TODO);
+        Task task = task("Build columns", personA, TaskStatus.TODO);
         when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
 
         service.moveTask(1L, TaskStatus.IN_PROGRESS);
@@ -66,7 +66,7 @@ class TaskServiceTest {
 
     @Test
     void deleteThenRestoreBringsTaskBack() {
-        Task task = task("Delete me", emil, TaskStatus.DONE);
+        Task task = task("Delete me", personA, TaskStatus.DONE);
         when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
         when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
 
@@ -77,6 +77,6 @@ class TaskServiceTest {
         assertThat(task.isDeleted()).isFalse();
     }
 
-    // TODO (Emil): add tests for updateTask (new title, new person, new column)
+    // TODO: add tests for updateTask (new title, new person, new column)
     // and for moving or deleting a task id that does not exist.
 }

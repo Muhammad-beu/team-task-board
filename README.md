@@ -7,6 +7,8 @@ A simple board for a student team to manage tasks. IT 371 mini project, project 
 - Move a task between columns (arrow buttons, drag-and-drop, or the edit panel)
 - Task counts for every column, plus Team and Overview pages
 
+Live: https://team-task-board-umber.vercel.app
+
 Extras: React frontend calling our own Java API, a real PostgreSQL database, undo after delete,
 a person filter, unit tests, and online deployment.
 
@@ -111,7 +113,7 @@ cd backend && ./mvnw test
 - `BoardSummaryTest`: the column counter.
 - `DatabaseUrlTest`: turning Neon's connection string into JDBC settings.
 
-`TODO (Emil)` comments in both files list tests that still need to be written.
+`TODO` comments in both files list tests that still need to be written.
 
 ## Deploy
 
@@ -148,14 +150,3 @@ so open the site a minute before you present.
    Vite is detected automatically.
 3. Deploy. Vercel sends `/api/*` to Render (see `vercel.json`), so the browser only talks to one address
    and no CORS setup is needed.
-
-## Team
-
-| Person | Role |
-|---|---|
-| Emil Asgarli | Requirements, docs and unit tests |
-| Mahammad Shamsaddinov | Frontend, backend and database |
-| Mubariz Khuluflu | Storage & data |
-| Rahman Javziyev | Tests & code review |
-
-Design: made in Claude Design, built to match it.
