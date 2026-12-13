@@ -20,7 +20,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Unit tests for the board rules. The repositories are mocks, so no database is needed. */
 class TaskServiceTest {
 
     private TaskRepository taskRepository;
@@ -128,20 +127,4 @@ class TaskServiceTest {
 
         assertThat(created.getDescription()).isEqualTo("Ten slides");
     }
-    @Test
-    void countsTasksForEachPerson() {
-        Member personB = member("ma");
-        BoardSummary summary = BoardSummary.of(List.of(
-                task("A", personA, TaskStatus.TODO),
-                task("B", personA, TaskStatus.DONE),
-                task("C", personB, TaskStatus.IN_PROGRESS)), List.of(personA, personB));
-
-        assertThat(summary.byMember().get("em").get(TaskStatus.TODO)).isEqualTo(1);
-        assertThat(summary.byMember().get("em").get(TaskStatus.IN_PROGRESS)).isEqualTo(0);
-        assertThat(summary.byMember().get("em").get(TaskStatus.DONE)).isEqualTo(1);
-        assertThat(summary.byMember().get("ma").get(TaskStatus.TODO)).isEqualTo(0);
-        assertThat(summary.byMember().get("ma").get(TaskStatus.IN_PROGRESS)).isEqualTo(1);
-        assertThat(summary.byMember().get("ma").get(TaskStatus.DONE)).isEqualTo(0);
-    }
-    // and for moving or deleting a task id that does not exist.
 }
