@@ -100,5 +100,15 @@ class TaskServiceTest {
         assertThatThrownBy(() -> service.deleteTask(99L))
                 .isInstanceOf(NotFoundException.class);
     }
+    @Test
+    void updateTaskFailsForUnknownPerson() {
+        Task task = task("Some task", personA, TaskStatus.TODO);
+        when(taskRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(task));
+        TaskRequest request = new TaskRequest("Some task", "", "nobody", TaskStatus.TODO);
+
+        assertThatThrownBy(() -> service.updateTask(1L, request))
+                .isInstanceOf(NotFoundException.class);
+        assertThat(task.getMember()).isEqualTo(personA);
+    }
     // and for moving or deleting a task id that does not exist.
 }
