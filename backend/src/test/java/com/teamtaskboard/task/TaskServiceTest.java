@@ -90,5 +90,10 @@ class TaskServiceTest {
         assertThat(task.getMember()).isEqualTo(personC);
         assertThat(task.getStatus()).isEqualTo(TaskStatus.DONE);
     }
+    @Test
+    void moveTaskFailsForUnknownTask() {
+        assertThatThrownBy(() -> service.moveTask(99L, TaskStatus.DONE))
+                .isInstanceOf(NotFoundException.class);
+    }
     // and for moving or deleting a task id that does not exist.
 }
