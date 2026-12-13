@@ -9,11 +9,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.teamtaskboard.board.BoardSummary;
 import com.teamtaskboard.common.NotFoundException;
 import com.teamtaskboard.member.Member;
 import com.teamtaskboard.member.MemberRepository;
 import java.time.Clock;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -125,6 +127,21 @@ class TaskServiceTest {
         Task created = service.createTask(new TaskRequest("Slides", "  Ten slides  ", "em", TaskStatus.TODO));
 
         assertThat(created.getDescription()).isEqualTo("Ten slides");
+    }
+    @Test
+    void countsTasksForEachPerson() {
+        Member personB = member("ma");
+        BoardSummary summary = BoardSummary.of(List.of(
+                task("A", personA, TaskStatus.TODO),
+                task("B", personA, TaskStatus.DONE),
+                task("C", personB, TaskStatus.IN_PROGRESS)), List.of(personA, personB));
+
+        assertThat(summary.byMember().get("em").get(TaskStatus.TODO)).isEqualTo(1);
+        assertThat(summary.byMember().get("em").get(TaskStatus.IN_PROGRESS)).isEqualTo(0);
+        assertThat(summary.byMember().get("em").get(TaskStatus.DONE)).isEqualTo(1);
+        assertThat(summary.byMember().get("ma").get(TaskStatus.TODO)).isEqualTo(0);
+        assertThat(summary.byMember().get("ma").get(TaskStatus.IN_PROGRESS)).isEqualTo(1);
+        assertThat(summary.byMember().get("ma").get(TaskStatus.DONE)).isEqualTo(0);
     }
     // and for moving or deleting a task id that does not exist.
 }
